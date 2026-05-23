@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useCallback, MouseEvent } from "react";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface EvalGraphProps {
   evals: number[];
@@ -12,7 +11,6 @@ interface EvalGraphProps {
 }
 
 const EvalGraph = memo(({ evals, cur, onMove, width, height }: EvalGraphProps) => {
-  const { t } = useTheme();
 
   const handleClick = useCallback(
     (e: MouseEvent<SVGSVGElement>) => {
@@ -67,7 +65,7 @@ const EvalGraph = memo(({ evals, cur, onMove, width, height }: EvalGraphProps) =
         (evalText ? ". Current evaluation: " + evalText : "")
       }
       className="responsive-svg"
-      style={{ borderRadius: "var(--r-sm)", background: t.bgDarkest, cursor: "pointer", maxHeight: h }}
+      style={{ borderRadius: "var(--r-sm)", background: "var(--c-bg-darkest)", cursor: "pointer", maxHeight: h }}
       onClick={handleClick}
     >
       <title>{"Evaluation graph" + (evalText ? " — Current: " + evalText : "")}</title>
@@ -75,10 +73,11 @@ const EvalGraph = memo(({ evals, cur, onMove, width, height }: EvalGraphProps) =
       <path d={wPath} fill="rgba(255,255,255,0.35)" />
       <path d={bPath} fill="rgba(100,100,100,0.5)" />
       {cur !== undefined && cur < pts.length && (
-        <line x1={pts[cur].x} y1={0} x2={pts[cur].x} y2={h} stroke={t.accent} strokeWidth={2} />
+        <line x1={pts[cur].x} y1={0} x2={pts[cur].x} y2={h} stroke="var(--c-accent)" strokeWidth={2} />
       )}
     </svg>
   );
 });
 
+EvalGraph.displayName = "EvalGraph";
 export default EvalGraph;

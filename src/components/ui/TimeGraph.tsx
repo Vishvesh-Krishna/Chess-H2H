@@ -1,7 +1,6 @@
 "use client";
 
 import { memo } from "react";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface TimeGraphProps {
   tw: number[];
@@ -11,7 +10,6 @@ interface TimeGraphProps {
 }
 
 const TimeGraph = memo(({ tw, tb, width, height }: TimeGraphProps) => {
-  const { t } = useTheme();
   const w = width || 380;
   const h = height || 60;
   let maxT = 1;
@@ -38,16 +36,17 @@ const TimeGraph = memo(({ tw, tb, width, height }: TimeGraphProps) => {
       role="img"
       aria-label={"Time per move graph. Maximum time: " + maxT + " seconds over " + n + " moves"}
       className="responsive-svg"
-      style={{ background: t.bgDarkest, borderRadius: "var(--r-sm)", maxHeight: h }}
+      style={{ background: "var(--c-bg-darkest)", borderRadius: "var(--r-sm)", maxHeight: h }}
     >
       <title>{"Time per move — max " + maxT + "s"}</title>
-      <polyline points={toPoints(tw)} fill="none" stroke={t.vishColor} strokeWidth={1.5} opacity={0.8} />
-      <polyline points={toPoints(tb)} fill="none" stroke={t.nithinColor} strokeWidth={1.5} opacity={0.8} />
-      <text x={4} y={12} fontSize={9} fill={t.textMuted}>
+      <polyline points={toPoints(tw)} fill="none" stroke="var(--c-vish)" strokeWidth={1.5} opacity={0.8} />
+      <polyline points={toPoints(tb)} fill="none" stroke="var(--c-nithin)" strokeWidth={1.5} opacity={0.8} />
+      <text x={4} y={12} fontSize={9} fill="var(--c-text-muted)">
         {maxT}s
       </text>
     </svg>
   );
 });
 
+TimeGraph.displayName = "TimeGraph";
 export default TimeGraph;

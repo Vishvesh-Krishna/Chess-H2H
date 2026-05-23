@@ -3,7 +3,6 @@
 import { memo, useMemo } from "react";
 import { Arrow } from "@/types";
 import { PIECE_CHARS, FILES_STR, START_FEN, fenToBoard } from "@/lib/chess";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface BoardProps {
   fen?: string;
@@ -28,12 +27,11 @@ const PIECE_NAMES: Record<string, string> = {
 };
 
 const Board = memo(({ fen, size, flipped, arrows }: BoardProps) => {
-  const { t } = useTheme();
   const f = fen || START_FEN;
   const s = size || 340;
   const fl = flipped || false;
   const arrs = arrows || [];
-  const board = fenToBoard(f);
+  const board = useMemo(() => fenToBoard(f), [f]);
   const sq = s / 8;
 
   const positionDescription = useMemo(() => {
@@ -67,7 +65,7 @@ const Board = memo(({ fen, size, flipped, arrows }: BoardProps) => {
           top: Math.floor(idx / 8) * sq,
           width: sq,
           height: sq,
-          background: isLight ? t.sqLight : t.sqDark,
+          background: isLight ? "var(--c-sq-light)" : "var(--c-sq-dark)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -90,7 +88,7 @@ const Board = memo(({ fen, size, flipped, arrows }: BoardProps) => {
               left: 2,
               fontSize: Math.max(7, sq * 0.18),
               fontWeight: 700,
-              color: isLight ? t.sqDark : t.sqLight,
+              color: isLight ? "var(--c-sq-dark)" : "var(--c-sq-light)",
             }}
           >
             {rankLabel}
@@ -105,7 +103,7 @@ const Board = memo(({ fen, size, flipped, arrows }: BoardProps) => {
               right: 2,
               fontSize: Math.max(7, sq * 0.18),
               fontWeight: 700,
-              color: isLight ? t.sqDark : t.sqLight,
+              color: isLight ? "var(--c-sq-dark)" : "var(--c-sq-light)",
             }}
           >
             {fileLabel}
@@ -171,4 +169,5 @@ const Board = memo(({ fen, size, flipped, arrows }: BoardProps) => {
   );
 });
 
+Board.displayName = "Board";
 export default Board;

@@ -39,6 +39,8 @@ function syncCSSVars(t: Theme, isDark: boolean) {
   root.style.setProperty("--c-bg-darkest", t.bgDarkest);
   root.style.setProperty("--c-eval-white", t.evalWhite);
   root.style.setProperty("--c-eval-black", t.evalBlack);
+  root.style.setProperty("--c-sq-light", t.sqLight);
+  root.style.setProperty("--c-sq-dark", t.sqDark);
 }
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
@@ -46,12 +48,19 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   const t = isDark ? darkTheme : lightTheme;
 
   useEffect(() => {
+    const stored = localStorage.getItem("theme");
+    if (stored === "light") setIsDark(false);
+  }, []);
+
+  useEffect(() => {
     syncCSSVars(t, isDark);
   }, [t, isDark]);
 
   function toggleTheme() {
     setIsDark((prev) => {
-      return !prev;
+      const next = !prev;
+      localStorage.setItem("theme", next ? "dark" : "light");
+      return next;
     });
   }
 

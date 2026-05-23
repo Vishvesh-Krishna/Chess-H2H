@@ -1,7 +1,6 @@
 "use client";
 
 import { memo } from "react";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface AccRingProps {
   value: number;
@@ -11,7 +10,6 @@ interface AccRingProps {
 }
 
 const AccRing = memo(({ value, size, color, label }: AccRingProps) => {
-  const { t } = useTheme();
   const sz = size || 80;
   const r = (sz - 6) / 2;
   const circ = 2 * Math.PI * r;
@@ -27,7 +25,7 @@ const AccRing = memo(({ value, size, color, label }: AccRingProps) => {
     >
       <div style={{ position: "relative", width: sz, height: sz }}>
         <svg width={sz} height={sz} aria-hidden="true" style={{ transform: "rotate(-90deg)", display: "block" }}>
-          <circle cx={sz / 2} cy={sz / 2} r={r} fill="none" stroke={t.bgDark} strokeWidth={6} />
+          <circle cx={sz / 2} cy={sz / 2} r={r} fill="none" stroke="var(--c-bg-dark)" strokeWidth={6} />
           <circle
             cx={sz / 2}
             cy={sz / 2}
@@ -53,12 +51,15 @@ const AccRing = memo(({ value, size, color, label }: AccRingProps) => {
             justifyContent: "center",
           }}
         >
-          <span style={{ fontSize: sz * 0.28, fontWeight: 700, color: t.textPrimary, lineHeight: 1 }}>{value}</span>
+          <span style={{ fontSize: sz * 0.28, fontWeight: 700, color: "var(--c-text-primary)", lineHeight: 1 }}>
+            {value}
+          </span>
         </div>
       </div>
-      {label && <div style={{ fontSize: "var(--fs-sm)", color: t.textMuted, marginTop: 6 }}>{label}</div>}
+      {label && <div style={{ fontSize: "var(--fs-sm)", color: "var(--c-text-muted)", marginTop: 6 }}>{label}</div>}
     </div>
   );
 });
 
+AccRing.displayName = "AccRing";
 export default AccRing;

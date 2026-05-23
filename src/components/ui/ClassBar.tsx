@@ -3,7 +3,6 @@
 import { memo, useMemo } from "react";
 import { ClassificationType } from "@/types";
 import { CLASS_CFG, CLASS_LIST } from "@/config/theme";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface ClassBarProps {
   classifications: ClassificationType[];
@@ -11,7 +10,6 @@ interface ClassBarProps {
 }
 
 const ClassBar = memo(({ classifications, isWhite }: ClassBarProps) => {
-  const { t } = useTheme();
   const { counts, playerMoves } = useMemo(() => {
     const playerMoves = classifications.filter((_, i) => {
       return isWhite ? i % 2 === 0 : i % 2 === 1;
@@ -60,10 +58,14 @@ const ClassBar = memo(({ classifications, isWhite }: ClassBarProps) => {
           >
             {CLASS_CFG[cat].icon}
           </span>
-          <span style={{ fontSize: "var(--fs-sm)", color: t.textSecondary }}>{CLASS_CFG[cat].label}</span>
+          <span style={{ fontSize: "var(--fs-sm)", color: "var(--c-text-secondary)" }}>{CLASS_CFG[cat].label}</span>
         </div>
         <span
-          style={{ fontSize: "var(--fs-md)", fontWeight: 600, color: counts[cat] > 0 ? t.textPrimary : t.textMuted }}
+          style={{
+            fontSize: "var(--fs-md)",
+            fontWeight: 600,
+            color: counts[cat] > 0 ? "var(--c-text-primary)" : "var(--c-text-muted)",
+          }}
         >
           {counts[cat]}
         </span>
@@ -91,4 +93,5 @@ const ClassBar = memo(({ classifications, isWhite }: ClassBarProps) => {
   );
 });
 
+ClassBar.displayName = "ClassBar";
 export default ClassBar;

@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface HeatmapProps {
   data: number[][];
@@ -10,7 +9,6 @@ interface HeatmapProps {
 }
 
 const Heatmap = memo(({ data, size, label }: HeatmapProps) => {
-  const { t } = useTheme();
   const s = size || 160;
   const sq = s / 8;
 
@@ -33,20 +31,27 @@ const Heatmap = memo(({ data, size, label }: HeatmapProps) => {
             width={sq - 1}
             height={sq - 1}
             rx={2}
-            fill={v === 0 ? t.bgDarkest : "rgba(129,182,76," + (0.1 + 0.9 * (v / maxV)) + ")"}
+            style={{
+              fill: v === 0 ? "var(--c-bg-darkest)" : "rgba(129,182,76," + (0.1 + 0.9 * (v / maxV)) + ")",
+            }}
           />,
         );
       });
     });
 
     return { rects, maxV };
-  }, [data, sq, t.bgDarkest]);
+  }, [data, sq]);
 
   return (
     <div>
       {label && (
         <div
-          style={{ fontSize: "var(--fs-sm)", color: t.textMuted, marginBottom: "var(--sp-xs)", textAlign: "center" }}
+          style={{
+            fontSize: "var(--fs-sm)",
+            color: "var(--c-text-muted)",
+            marginBottom: "var(--sp-xs)",
+            textAlign: "center",
+          }}
         >
           {label}
         </div>
@@ -65,4 +70,5 @@ const Heatmap = memo(({ data, size, label }: HeatmapProps) => {
   );
 });
 
+Heatmap.displayName = "Heatmap";
 export default Heatmap;

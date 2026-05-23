@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
 export function useResponsive() {
-  const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
+  const [width, setWidth] = useState(1024);
 
   useEffect(() => {
+    setWidth(window.innerWidth);
     let timeoutId: ReturnType<typeof setTimeout>;
     function handleResize() {
       clearTimeout(timeoutId);

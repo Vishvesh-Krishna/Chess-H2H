@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, CSSProperties, ReactNode } from "react";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface CardProps {
   children: ReactNode;
@@ -14,7 +13,6 @@ interface CardProps {
 }
 
 const Card = memo(({ children, style, interactive, hero, className, as, ariaLabel }: CardProps) => {
-  const { t } = useTheme();
   const classes = ["card"];
   if (interactive) classes.push("card-interactive");
   if (hero) classes.push("card-hero");
@@ -28,8 +26,8 @@ const Card = memo(({ children, style, interactive, hero, className, as, ariaLabe
       aria-label={ariaLabel}
       style={Object.assign(
         {
-          background: t.bgCard,
-          border: "1px solid " + t.border,
+          background: "var(--c-bg-card)",
+          border: "1px solid var(--c-border)",
           boxShadow: "var(--shadow-sm)",
         },
         style || {},
@@ -40,4 +38,5 @@ const Card = memo(({ children, style, interactive, hero, className, as, ariaLabe
   );
 });
 
+Card.displayName = "Card";
 export default Card;

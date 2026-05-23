@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Game } from "@/types";
 import { isVishWin, isNithinWin, makePGN } from "@/lib/utils";
@@ -16,19 +16,36 @@ interface GamesPageProps {
   onSelectGame: (g: Game) => void;
   addGame?: (game: Game) => void;
   removeGame?: (id: string) => void;
+  initialFilter?: string;
+  initialTcFilter?: string;
+  initialSearch?: string;
+  onFilterChange?: (filter: string, tcFilter: string, search: string) => void;
 }
 
-export default function GamesPage({ games, onSelectGame, addGame, removeGame }: GamesPageProps) {
+export default function GamesPage({
+  games,
+  onSelectGame,
+  addGame,
+  removeGame,
+  initialFilter,
+  initialTcFilter,
+  initialSearch,
+  onFilterChange,
+}: GamesPageProps) {
   const { t } = useTheme();
   const { isMobile } = useResponsive();
-  const [filter, setFilter] = useState("all");
-  const [search, setSearch] = useState("");
-  const [tcFilter, setTcFilter] = useState("all");
+  const [filter, setFilter] = useState(initialFilter || "all");
+  const [search, setSearch] = useState(initialSearch || "");
+  const [tcFilter, setTcFilter] = useState(initialTcFilter || "all");
   const [showImport, setShowImport] = useState(false);
   const [pgnText, setPgnText] = useState("");
   const [importMsg, setImportMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (onFilterChange) onFilterChange(filter, tcFilter, search);
+  }, [filter, tcFilter, search, onFilterChange]);
 
   const filtered = useMemo(() => {
     return games.filter((g) => {
@@ -322,7 +339,10 @@ export default function GamesPage({ games, onSelectGame, addGame, removeGame }: 
                     onSelectGame(g);
                   }}
                   onKeyDown={function (e) {
-                    if (e.key === "Enter") onSelectGame(g);
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectGame(g);
+                    }
                   }}
                   aria-label={
                     g.white +
@@ -415,7 +435,9 @@ export default function GamesPage({ games, onSelectGame, addGame, removeGame }: 
                         aria-label={"Delete game " + g.white + " vs " + g.black}
                         onClick={function (e) {
                           e.stopPropagation();
-                          removeGame(g.id);
+                          if (window.confirm("Delete " + g.white + " vs " + g.black + "? This cannot be undone.")) {
+                            removeGame(g.id);
+                          }
                         }}
                         style={{
                           background: "none",

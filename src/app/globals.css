@@ -43,7 +43,7 @@ a {
   --shadow-float: 0 8px 30px rgba(0, 0, 0, 0.35);
 
   /* Font sizes */
-  --fs-xs: 9px;
+  --fs-xs: 11px;
   --fs-sm: 11px;
   --fs-md: 12px;
   --fs-base: 13px;
@@ -748,6 +748,33 @@ textarea:focus-visible {
 }
 .overflow-hidden {
   overflow: hidden;
+}
+
+/* Toolbar buttons (analysis page) */
+.btn-toolbar {
+  padding: 5px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-border);
+  background: var(--c-bg-card);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+/* Stat cards (analytics page) */
+.stat-card {
+  padding: var(--sp-md) var(--sp-lg);
+}
+.stat-card__label {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-card__value {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  margin-top: 2px;
 }
 
 /* High contrast mode */

@@ -2,14 +2,12 @@
 
 import { memo } from "react";
 import { barPct } from "@/lib/utils";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface EvalBarHProps {
   evaluation: number;
 }
 
 const EvalBarH = memo(({ evaluation }: EvalBarHProps) => {
-  const { t } = useTheme();
   const pct = barPct(evaluation);
   const txt = (evaluation >= 0 ? "+" : "") + evaluation.toFixed(1);
   return (
@@ -23,7 +21,13 @@ const EvalBarH = memo(({ evaluation }: EvalBarHProps) => {
     >
       <div
         className="eval-transition"
-        style={{ width: pct + "%", background: t.evalWhite, display: "flex", alignItems: "center", paddingLeft: 6 }}
+        style={{
+          width: pct + "%",
+          background: "var(--c-eval-white)",
+          display: "flex",
+          alignItems: "center",
+          paddingLeft: 6,
+        }}
       >
         {evaluation >= 0 && <span style={{ fontSize: "var(--fs-xs)", fontWeight: 700, color: "#333" }}>{txt}</span>}
       </div>
@@ -31,7 +35,7 @@ const EvalBarH = memo(({ evaluation }: EvalBarHProps) => {
         className="eval-transition"
         style={{
           width: 100 - pct + "%",
-          background: t.evalBlack,
+          background: "var(--c-eval-black)",
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-end",
@@ -44,4 +48,5 @@ const EvalBarH = memo(({ evaluation }: EvalBarHProps) => {
   );
 });
 
+EvalBarH.displayName = "EvalBarH";
 export default EvalBarH;

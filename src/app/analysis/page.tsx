@@ -2,10 +2,12 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { useDemo } from "@/components/providers/DemoProvider";
-import AnalysisPage from "@/components/pages/AnalysisPage";
-import GamesPage from "@/components/pages/GamesPage";
 import { Game } from "@/types";
+
+const AnalysisPage = dynamic(() => import("@/components/pages/AnalysisPage"));
+const GamesPage = dynamic(() => import("@/components/pages/GamesPage"));
 
 function AnalysisContent() {
   const { games, addGame, removeGame } = useDemo();

@@ -2,7 +2,6 @@
 
 import { memo } from "react";
 import { barPct } from "@/lib/utils";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface EvalBarVProps {
   evaluation: number;
@@ -10,7 +9,6 @@ interface EvalBarVProps {
 }
 
 const EvalBarV = memo(({ evaluation, height }: EvalBarVProps) => {
-  const { t } = useTheme();
   const h = height || 340;
   const pct = barPct(evaluation);
   const txt =
@@ -35,7 +33,7 @@ const EvalBarV = memo(({ evaluation, height }: EvalBarVProps) => {
         className="eval-transition"
         style={{
           height: 100 - pct + "%",
-          background: t.evalBlack,
+          background: "var(--c-eval-black)",
           display: "flex",
           alignItems: "flex-end",
           justifyContent: "center",
@@ -48,7 +46,7 @@ const EvalBarV = memo(({ evaluation, height }: EvalBarVProps) => {
         className="eval-transition"
         style={{
           height: pct + "%",
-          background: t.evalWhite,
+          background: "var(--c-eval-white)",
           display: "flex",
           alignItems: "flex-start",
           justifyContent: "center",
@@ -61,4 +59,5 @@ const EvalBarV = memo(({ evaluation, height }: EvalBarVProps) => {
   );
 });
 
+EvalBarV.displayName = "EvalBarV";
 export default EvalBarV;

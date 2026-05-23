@@ -86,9 +86,10 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
       dayCounts[k] = (dayCounts[k] || 0) + 1;
     });
     const weeks: { key: string; count: number }[][] = [];
-    const cur = new Date(2025, 0, 1);
+    const end = new Date();
+    const cur = new Date(end);
+    cur.setDate(cur.getDate() - 52 * 7);
     cur.setDate(cur.getDate() - cur.getDay());
-    const end = new Date(2026, 1, 14);
     while (cur <= end) {
       const wk: { key: string; count: number }[] = [];
       for (let d = 0; d < 7; d++) {
@@ -231,6 +232,43 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
         </Card>
       </div>
 
+      {games.length === 0 && (
+        <Card
+          as="section"
+          ariaLabel="Get started"
+          style={{
+            marginBottom: "var(--sp-md)",
+            padding: "var(--sp-xl)",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ fontSize: "var(--fs-lg)", fontWeight: 700, color: t.textPrimary, marginBottom: "var(--sp-sm)" }}>
+            No games yet
+          </div>
+          <div style={{ fontSize: "var(--fs-sm)", color: t.textMuted, marginBottom: "var(--sp-md)" }}>
+            Import your first game to get started with analysis, or enable demo mode to explore.
+          </div>
+          <button
+            className="btn btn-primary"
+            onClick={function () {
+              onNav("games");
+            }}
+            style={{
+              padding: "8px 20px",
+              borderRadius: "var(--r-sm)",
+              background: t.green,
+              color: "#fff",
+              fontSize: "var(--fs-sm)",
+              fontWeight: 600,
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Import Your First Game
+          </button>
+        </Card>
+      )}
+
       {/* Stats row */}
       <div
         className="mobile-grid-1"
@@ -253,7 +291,10 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
                     onSelectGame(g);
                   }}
                   onKeyDown={function (e) {
-                    if (e.key === "Enter") onSelectGame(g);
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectGame(g);
+                    }
                   }}
                 >
                   {g.dateStr}: {g.white} vs {g.black} &mdash; <b>{g.result}</b>
@@ -374,7 +415,10 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
                   onSelectGame(g);
                 }}
                 onKeyDown={function (e) {
-                  if (e.key === "Enter") onSelectGame(g);
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectGame(g);
+                  }
                 }}
                 aria-label={g.white + " vs " + g.black + ", result " + g.result + ", " + g.opening}
                 style={{

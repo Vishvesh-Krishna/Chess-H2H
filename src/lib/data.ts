@@ -1,5 +1,7 @@
 import { Chess } from "chess.js";
 import { Opening, Game, ClassificationType } from "@/types";
+import { PLAYER_1, PLAYER_2 } from "@/config/players";
+import { formatGameDate } from "@/lib/utils";
 import { generateFens } from "@/lib/chess";
 
 export const OPENINGS_DATA: Opening[] = [
@@ -55,7 +57,6 @@ export const DEMO_SANS: string[] = [
 
 export const TC_LIST = ["Blitz 5+2d", "Blitz 5+0", "Rapid 15+10", "Classical 30+0", "Blitz 3+2", "Rapid 10+5"];
 const TAG_LIST = ["casual", "serious", "tournament", "practice", "after-work"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function makeRng(seed: number): () => number {
   let s = seed;
@@ -79,10 +80,10 @@ export function generateClassifications(
     evals.push(parseFloat(ev.toFixed(2)));
     const a = Math.abs(swing);
     const r2 = rng();
-    if (a > 2.5) mc.push("blunder");
-    else if (a > 1.5 && r2 < 0.3) mc.push("miss");
-    else if (a > 1.0) mc.push("mistake");
-    else if (a > 0.3) mc.push("inaccuracy");
+    if (a > 1.0) mc.push("blunder");
+    else if (a > 0.7 && r2 < 0.3) mc.push("miss");
+    else if (a > 0.5) mc.push("mistake");
+    else if (a > 0.2) mc.push("inaccuracy");
     else if (a < 0.02 && r2 < 0.05) mc.push("brilliant");
     else if (a < 0.03 && r2 < 0.1) mc.push("great");
     else if (a < 0.05) mc.push("best");
@@ -182,9 +183,9 @@ export function buildDemoGames(): Game[] {
     games.push({
       id: "demo-" + (i + 1),
       date: d,
-      dateStr: MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(),
-      white: vishW ? "Vish" : "Nithin",
-      black: vishW ? "Nithin" : "Vish",
+      dateStr: formatGameDate(d),
+      white: vishW ? PLAYER_1 : PLAYER_2,
+      black: vishW ? PLAYER_2 : PLAYER_1,
       result: res,
       opening: op.name,
       eco: op.eco,
@@ -204,6 +205,7 @@ export function buildDemoGames(): Game[] {
       bestMoves: bestMoves,
       timeControl: TC_LIST[Math.floor(rng() * TC_LIST.length)],
       tags: [TAG_LIST[Math.floor(rng() * TAG_LIST.length)]],
+      analysisSource: "synthetic",
     });
   }
   games.sort((a, b) => {

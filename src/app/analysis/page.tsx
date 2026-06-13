@@ -10,7 +10,7 @@ const AnalysisPage = dynamic(() => import("@/components/pages/AnalysisPage"));
 const GamesPage = dynamic(() => import("@/components/pages/GamesPage"));
 
 function AnalysisContent() {
-  const { games, addGame, removeGame } = useDemo();
+  const { games, addGame, updateGame, removeGame } = useDemo();
   const searchParams = useSearchParams();
   const router = useRouter();
   const gameId = searchParams.get("gameId");
@@ -25,7 +25,7 @@ function AnalysisContent() {
     function handleSelectGame(g: Game) {
       router.push("/analysis?gameId=" + g.id);
     }
-    return <GamesPage games={games} onSelectGame={handleSelectGame} addGame={addGame} removeGame={removeGame} />;
+    return <GamesPage games={games} onSelectGame={handleSelectGame} addGame={addGame} updateGame={updateGame} removeGame={removeGame} />;
   }
 
   function handleBack() {

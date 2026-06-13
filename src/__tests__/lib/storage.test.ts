@@ -9,7 +9,7 @@ describe("isValidGame", () => {
       black: "Nithin",
       result: "1-0",
       sans: ["e4"],
-      fens: ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"],
+      fens: ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"],
       evals: [0.2],
       totalMoves: 1,
     };
@@ -23,7 +23,7 @@ describe("isValidGame", () => {
       black: "Nithin",
       result: "1-0",
       sans: ["e4"],
-      fens: ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"],
+      fens: ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"],
       evals: [0.2],
       totalMoves: 1,
     };

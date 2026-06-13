@@ -79,11 +79,10 @@ describe("buildGameFromPGN", () => {
     expect(buildGameFromPGN("")).toBeNull();
   });
 
-  it("returns a game even for non-standard move text", () => {
-    // buildGameFromPGN parses any token sequence as moves
+  it("returns null for non-standard move text (invalid chess moves)", () => {
+    // With move validation, invalid tokens are rejected
     const game = buildGameFromPGN("not a pgn");
-    expect(game).not.toBeNull();
-    expect(game!.tags).toContain("imported");
+    expect(game).toBeNull();
   });
 
   it("parses PGN date format correctly", () => {

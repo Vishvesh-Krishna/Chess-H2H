@@ -1,4 +1,15 @@
 import { Game, CriticalMoment, Streaks, Achievement } from "@/types";
+import { PLAYER_1, PLAYER_2 } from "@/config/players";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function formatGameDate(d: Date): string {
+  return MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+
+export function getPlayerAccuracy(g: Game, player: string): number {
+  return g.white === player ? g.whiteAccuracy : g.blackAccuracy;
+}
 
 export function winProb(ev: number): number {
   return 1 / (1 + Math.pow(10, -ev / 4));
@@ -20,11 +31,11 @@ export function getCritical(evals: number[]): CriticalMoment[] {
 }
 
 export function isVishWin(g: Game): boolean {
-  return (g.white === "Vish" && g.result === "1-0") || (g.black === "Vish" && g.result === "0-1");
+  return (g.white === PLAYER_1 && g.result === "1-0") || (g.black === PLAYER_1 && g.result === "0-1");
 }
 
 export function isNithinWin(g: Game): boolean {
-  return (g.white === "Nithin" && g.result === "1-0") || (g.black === "Nithin" && g.result === "0-1");
+  return (g.white === PLAYER_2 && g.result === "1-0") || (g.black === PLAYER_2 && g.result === "0-1");
 }
 
 export function getStreaks(games: Game[]): Streaks {
@@ -54,7 +65,7 @@ export function getStreaks(games: Game[]): Streaks {
 }
 
 export function makePGN(g: Game): string {
-  let pgn = '[Event "Vish vs Nithin"]\n';
+  let pgn = '[Event "' + PLAYER_1 + ' vs ' + PLAYER_2 + '"]\n';
   pgn += '[White "' + g.white + '"]\n[Black "' + g.black + '"]\n';
   pgn += '[Result "' + g.result + '"]\n[ECO "' + g.eco + '"]\n\n';
   for (let i = 0; i < g.sans.length; i++) {
@@ -72,8 +83,8 @@ export function computeAchievements(games: Game[]): Achievement[] {
   });
   if (hasBrill) achs.push({ icon: "\uD83D\uDC8E", name: "First Brilliant", desc: "Played a brilliant move" });
   const s = getStreaks(games);
-  if (s.vMax >= 5) achs.push({ icon: "\uD83D\uDD25", name: "On Fire (Vish)", desc: s.vMax + "-game win streak" });
-  if (s.nMax >= 5) achs.push({ icon: "\uD83D\uDD25", name: "On Fire (Nithin)", desc: s.nMax + "-game win streak" });
+  if (s.vMax >= 5) achs.push({ icon: "\uD83D\uDD25", name: "On Fire (" + PLAYER_1 + ")", desc: s.vMax + "-game win streak" });
+  if (s.nMax >= 5) achs.push({ icon: "\uD83D\uDD25", name: "On Fire (" + PLAYER_2 + ")", desc: s.nMax + "-game win streak" });
   let longest = 0,
     shortest = 999;
   games.forEach((g) => {

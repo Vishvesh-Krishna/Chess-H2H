@@ -3,6 +3,7 @@
 import { useMemo, useCallback } from "react";
 import { Game, ClassificationType } from "@/types";
 import { CLASS_CFG } from "@/config/theme";
+import { PLAYER_1 } from "@/config/players";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import Card from "@/components/ui/Card";
 import AccRing from "@/components/ui/AccRing";
@@ -256,7 +257,7 @@ export default function AnalysisSidebar({
           <AccRing
             value={game.whiteAccuracy}
             size={56}
-            color={game.white === "Vish" ? t.vishColor : t.nithinColor}
+            color={game.white === PLAYER_1 ? t.vishColor : t.nithinColor}
             label={game.white + " accuracy"}
           />
         </Card>
@@ -269,7 +270,7 @@ export default function AnalysisSidebar({
           <AccRing
             value={game.blackAccuracy}
             size={56}
-            color={game.black === "Vish" ? t.vishColor : t.nithinColor}
+            color={game.black === PLAYER_1 ? t.vishColor : t.nithinColor}
             label={game.black + " accuracy"}
           />
         </Card>

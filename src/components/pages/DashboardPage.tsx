@@ -2,7 +2,8 @@
 
 import { useMemo, useCallback } from "react";
 import { Game } from "@/types";
-import { isVishWin, isNithinWin, getStreaks, computeAchievements } from "@/lib/utils";
+import { isVishWin, isNithinWin, getStreaks, computeAchievements, getPlayerAccuracy } from "@/lib/utils";
+import { PLAYER_1, PLAYER_2 } from "@/config/players";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import Card from "@/components/ui/Card";
@@ -28,17 +29,17 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
     }).length;
     const vAvg = (
       games.reduce((s, g) => {
-        return s + g.vishAccuracy;
+        return s + getPlayerAccuracy(g, PLAYER_1);
       }, 0) / n
     ).toFixed(1);
     const nAvg = (
       games.reduce((s, g) => {
-        return s + g.nithinAccuracy;
+        return s + getPlayerAccuracy(g, PLAYER_2);
       }, 0) / n
     ).toFixed(1);
     const vAvgTime = (
       games.reduce((s, g) => {
-        const times = g.white === "Vish" ? g.timesWhite : g.timesBlack;
+        const times = g.white === PLAYER_1 ? g.timesWhite : g.timesBlack;
         return (
           s +
           times.reduce((a, b) => {
@@ -50,7 +51,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
     ).toFixed(1);
     const nAvgTime = (
       games.reduce((s, g) => {
-        const times = g.white === "Nithin" ? g.timesWhite : g.timesBlack;
+        const times = g.white === PLAYER_2 ? g.timesWhite : g.timesBlack;
         return (
           s +
           times.reduce((a, b) => {
@@ -131,7 +132,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
     <div>
       {/* Hero scoreboard */}
       <Card hero as="section" ariaLabel="Score overview" style={{ marginBottom: "var(--sp-md)" }}>
-        <h1 className="sr-only">Vish vs Nithin Dashboard</h1>
+        <h1 className="sr-only">{PLAYER_1 + " vs " + PLAYER_2 + " Dashboard"}</h1>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: isMobile ? 24 : 48 }}>
           <div style={{ textAlign: "center" }}>
             <div
@@ -143,7 +144,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
                 textTransform: "uppercase",
               }}
             >
-              VISH
+              {PLAYER_1.toUpperCase()}
             </div>
             <div style={{ fontSize: "var(--fs-hero)", fontWeight: 800, color: t.textPrimary, lineHeight: 1 }}>
               {vWins}
@@ -165,7 +166,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
                 textTransform: "uppercase",
               }}
             >
-              NITHIN
+              {PLAYER_2.toUpperCase()}
             </div>
             <div style={{ fontSize: "var(--fs-hero)", fontWeight: 800, color: t.textPrimary, lineHeight: 1 }}>
               {nWins}
@@ -174,7 +175,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
         </div>
         <div
           role="img"
-          aria-label={"Win ratio: Vish " + vWins + ", Draws " + draws + ", Nithin " + nWins}
+          aria-label={"Win ratio: " + PLAYER_1 + " " + vWins + ", Draws " + draws + ", " + PLAYER_2 + " " + nWins}
           style={{
             display: "flex",
             height: 8,
@@ -202,7 +203,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
             flex: "0 0 auto",
           }}
         >
-          <AccRing value={parseFloat(vAvg)} size={ringSize} color={t.vishColor} label="Vish Avg" />
+          <AccRing value={parseFloat(vAvg)} size={ringSize} color={t.vishColor} label={PLAYER_1 + " Avg"} />
         </Card>
         <Card as="section" ariaLabel="Win streaks" style={{ flex: 1 }}>
           <h2 className="section-header" style={{ color: t.textPrimary }}>
@@ -211,13 +212,13 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
           <div
             style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-xs)", fontSize: "var(--fs-sm)" }}
           >
-            <div style={{ color: t.textMuted }}>Vish best:</div>
+            <div style={{ color: t.textMuted }}>{PLAYER_1} best:</div>
             <div style={{ color: t.vishColor, fontWeight: 700 }}>{streaks.vMax} wins</div>
-            <div style={{ color: t.textMuted }}>Nithin best:</div>
+            <div style={{ color: t.textMuted }}>{PLAYER_2} best:</div>
             <div style={{ color: t.nithinColor, fontWeight: 700 }}>{streaks.nMax} wins</div>
-            <div style={{ color: t.textMuted }}>Vish current:</div>
+            <div style={{ color: t.textMuted }}>{PLAYER_1} current:</div>
             <div style={{ color: t.vishColor }}>{streaks.vCur}</div>
-            <div style={{ color: t.textMuted }}>Nithin current:</div>
+            <div style={{ color: t.textMuted }}>{PLAYER_2} current:</div>
             <div style={{ color: t.nithinColor }}>{streaks.nCur}</div>
           </div>
         </Card>
@@ -228,7 +229,7 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
             flex: "0 0 auto",
           }}
         >
-          <AccRing value={parseFloat(nAvg)} size={ringSize} color={t.nithinColor} label="Nithin Avg" />
+          <AccRing value={parseFloat(nAvg)} size={ringSize} color={t.nithinColor} label={PLAYER_2 + " Avg"} />
         </Card>
       </div>
 
@@ -310,15 +311,15 @@ export default function DashboardPage({ games, onSelectGame, onNav }: DashboardP
             Rivalry Stats
           </h2>
           <div style={{ fontSize: "var(--fs-sm)", color: t.textSecondary, lineHeight: 1.8 }}>
-            {"Vish averages "}
+            {PLAYER_1 + " averages "}
             <b style={{ color: t.vishColor }}>{vAvgTime}s</b>
             {" per move"}
             <br />
-            {"Nithin averages "}
+            {PLAYER_2 + " averages "}
             <b style={{ color: t.nithinColor }}>{nAvgTime}s</b>
             {" per move"}
             <br />
-            {parseFloat(vAvgTime) > parseFloat(nAvgTime) ? "Vish thinks longer" : "Nithin thinks longer"}
+            {parseFloat(vAvgTime) > parseFloat(nAvgTime) ? PLAYER_1 + " thinks longer" : PLAYER_2 + " thinks longer"}
             {" by " + Math.abs(parseFloat(vAvgTime) - parseFloat(nAvgTime)).toFixed(1) + "s"}
           </div>
         </Card>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { START_FEN } from "@/lib/chess";
+import { PLAYER_1, PLAYER_2 } from "@/config/players";
 import { DEMO_FENS, DEMO_SANS } from "@/lib/data";
 import { playSound } from "@/lib/sounds";
 import { useResponsive, useContainerWidth } from "@/hooks/useResponsive";
@@ -108,7 +109,7 @@ export default function LivePage() {
               width: 8,
               height: 8,
               borderRadius: "50%",
-              background: connected ? "#e05252" : "#555",
+              background: connected ? "#e05252" : t.textMuted,
               animation: connected ? "livePulse 2s infinite" : "none",
             }}
           />
@@ -153,7 +154,7 @@ export default function LivePage() {
                     width: 24,
                     height: 24,
                     borderRadius: "var(--r-sm)",
-                    background: "#555",
+                    background: t.evalBlack,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -164,10 +165,10 @@ export default function LivePage() {
                 >
                   N
                 </div>
-                <span style={{ fontSize: "var(--fs-md)", fontWeight: 600, color: t.textPrimary }}>Nithin</span>
+                <span style={{ fontSize: "var(--fs-md)", fontWeight: 600, color: t.textPrimary }}>{PLAYER_2}</span>
               </div>
               <span
-                aria-label="Nithin clock: 12 minutes 47 seconds"
+                aria-label={PLAYER_2 + " clock: 12 minutes 47 seconds"}
                 style={{
                   fontSize: "var(--fs-lg)",
                   fontFamily: "monospace",
@@ -208,21 +209,21 @@ export default function LivePage() {
                     width: 24,
                     height: 24,
                     borderRadius: "var(--r-sm)",
-                    background: "#f0f0f0",
+                    background: t.evalWhite,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "var(--fs-xs)",
                     fontWeight: 700,
-                    color: "#333",
+                    color: t.bgDark,
                   }}
                 >
                   V
                 </div>
-                <span style={{ fontSize: "var(--fs-md)", fontWeight: 600, color: t.textPrimary }}>Vish</span>
+                <span style={{ fontSize: "var(--fs-md)", fontWeight: 600, color: t.textPrimary }}>{PLAYER_1}</span>
               </div>
               <span
-                aria-label="Vish clock: 14 minutes 32 seconds"
+                aria-label={PLAYER_1 + " clock: 14 minutes 32 seconds"}
                 style={{
                   fontSize: "var(--fs-lg)",
                   fontFamily: "monospace",
@@ -274,9 +275,9 @@ export default function LivePage() {
                 Clock Prediction
               </h2>
               <div aria-live="polite" style={{ fontSize: "var(--fs-xs)", color: t.textSecondary, lineHeight: 1.8 }}>
-                {"Vish: ~" + Math.max(1, Math.floor((15 * 60 - mc * 22) / 22)) + " moves before time pressure"}
+                {PLAYER_1 + ": ~" + Math.max(1, Math.floor((15 * 60 - mc * 22) / 22)) + " moves before time pressure"}
                 <br />
-                {"Nithin: ~" + Math.max(1, Math.floor((12 * 60 - mc * 19) / 19)) + " moves before time pressure"}
+                {PLAYER_2 + ": ~" + Math.max(1, Math.floor((12 * 60 - mc * 19) / 19)) + " moves before time pressure"}
               </div>
             </Card>
             <Card style={{ textAlign: "center", padding: "var(--sp-md)" }}>

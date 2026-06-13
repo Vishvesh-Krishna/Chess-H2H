@@ -1,6 +1,10 @@
+import { Chess } from "chess.js";
 import { Game } from "@/types";
+import { PLAYER_1, PLAYER_2 } from "@/config/players";
+import { formatGameDate } from "@/lib/utils";
 import { OPENINGS_DATA, makeRng, generateClassifications, generateEngineLines } from "@/lib/data";
 import { generateFens } from "@/lib/chess";
+import { analyzeGame } from "@/lib/stockfish";
 
 /**
  * Parse PGN text and extract headers + move list.
@@ -39,11 +43,25 @@ export function parsePGN(text: string): Partial<Game> | null {
   // Normalize whitespace
   cleaned = cleaned.replace(/\s+/g, " ").trim();
 
-  const sans = cleaned
+  const rawSans = cleaned
     ? cleaned.split(" ").filter((s) => {
         return s.length > 0;
       })
     : [];
+  if (rawSans.length === 0) return null;
+
+  // Validate moves via chess.js, stop at first invalid move
+  const chess = new Chess();
+  const sans: string[] = [];
+  for (let i = 0; i < rawSans.length; i++) {
+    try {
+      chess.move(rawSans[i]);
+      sans.push(rawSans[i]);
+    } catch {
+      console.warn("[pgn] Invalid move at index " + i + ": " + rawSans[i]);
+      break;
+    }
+  }
   if (sans.length === 0) return null;
 
   const white = headers["White"] || "White";
@@ -128,9 +146,9 @@ export function buildGameFromPGN(text: string): Game | null {
     tb.push(3 + Math.floor(rng() * 90));
   }
 
-  // Determine if "Vish" or "Nithin" is playing
-  const vishW = partial.white === "Vish";
-  const vishB = partial.black === "Vish";
+  // Determine if PLAYER_1 or PLAYER_2 is playing
+  const vishW = partial.white === PLAYER_1;
+  const vishB = partial.black === PLAYER_1;
   const vishAccuracy = vishW ? wAcc : vishB ? bAcc : wAcc;
   const nithinAccuracy = vishW ? bAcc : vishB ? wAcc : bAcc;
 
@@ -147,12 +165,10 @@ export function buildGameFromPGN(text: string): Game | null {
     }
   }
 
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
   return {
     id: crypto.randomUUID(),
     date,
-    dateStr: MONTHS[date.getMonth()] + " " + date.getDate() + ", " + date.getFullYear(),
+    dateStr: formatGameDate(date),
     white: partial.white || "White",
     black: partial.black || "Black",
     result: partial.result || "*",
@@ -174,5 +190,32 @@ export function buildGameFromPGN(text: string): Game | null {
     bestMoves,
     timeControl: partial.timeControl || "Unknown",
     tags: ["imported"],
+    analysisSource: "synthetic",
+  };
+}
+
+/**
+ * Run Stockfish WASM analysis on an imported game, replacing synthetic data with real evals.
+ */
+export async function analyzeImportedGame(
+  game: Game,
+  onProgress?: (moveIdx: number, total: number) => void,
+): Promise<Game> {
+  const result = await analyzeGame(game.fens, game.sans, onProgress);
+
+  const vishW = game.white === PLAYER_1;
+  const vishB = game.black === PLAYER_1;
+
+  return {
+    ...game,
+    evals: result.evals,
+    moveClassifications: result.moveClassifications,
+    engineLines: result.engineLines,
+    bestMoves: result.bestMoves,
+    whiteAccuracy: result.whiteAccuracy,
+    blackAccuracy: result.blackAccuracy,
+    vishAccuracy: vishW ? result.whiteAccuracy : vishB ? result.blackAccuracy : result.whiteAccuracy,
+    nithinAccuracy: vishW ? result.blackAccuracy : vishB ? result.whiteAccuracy : result.blackAccuracy,
+    analysisSource: "stockfish",
   };
 }

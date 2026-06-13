@@ -37,7 +37,6 @@ export default function AnalysisPage({ game, onBack }: AnalysisPageProps) {
     }
   });
   const [noteInput, setNoteInput] = useState("");
-  const [progress, setProgress] = useState(0);
 
   const maxMoves = Math.min(game.fens.length - 1, game.evals.length - 1);
   const fen = game.fens[Math.min(moveIdx, game.fens.length - 1)] || START_FEN;
@@ -52,17 +51,6 @@ export default function AnalysisPage({ game, onBack }: AnalysisPageProps) {
     : isTablet
       ? Math.min(containerWidth * 0.5 - 20, 360)
       : 340;
-
-  useEffect(() => {
-    if (progress < 100) {
-      const timer = setTimeout(() => {
-        setProgress((p) => Math.min(100, p + Math.floor(Math.random() * 15) + 5));
-      }, 80);
-      return function () {
-        clearTimeout(timer);
-      };
-    }
-  }, [progress]);
 
   const arrows = useMemo<Arrow[]>(() => {
     if (!cls || ["blunder", "mistake", "miss", "inaccuracy"].indexOf(cls) < 0) return [];
@@ -165,80 +153,25 @@ export default function AnalysisPage({ game, onBack }: AnalysisPageProps) {
         <div style={{ display: "flex", gap: "var(--sp-sm)" }}>
           {!isMobile && (
             <button
-              className="btn btn-ghost"
+              className="btn btn-toolbar"
               onClick={handleToggleKeys}
               aria-expanded={showKeys}
               aria-label="Toggle keyboard shortcuts"
-              style={{
-                padding: "5px 12px",
-                borderRadius: "var(--r-sm)",
-                border: "1px solid " + t.border,
-                background: t.bgCard,
-                color: t.textMuted,
-                fontSize: "var(--fs-xs)",
-              }}
+              style={{ color: t.textMuted }}
             >
               Keys
             </button>
           )}
-          <button
-            className="btn btn-ghost"
-            onClick={handleFlip}
-            aria-label="Flip board"
-            style={{
-              padding: "5px 12px",
-              borderRadius: "var(--r-sm)",
-              border: "1px solid " + t.border,
-              background: t.bgCard,
-              color: t.textMuted,
-              fontSize: "var(--fs-xs)",
-            }}
-          >
+          <button className="btn btn-toolbar" onClick={handleFlip} aria-label="Flip board" style={{ color: t.textMuted }}>
             Flip
           </button>
-          <button
-            className="btn btn-ghost"
-            onClick={handleCopyPGN}
-            aria-label="Copy PGN to clipboard"
-            style={{
-              padding: "5px 12px",
-              borderRadius: "var(--r-sm)",
-              border: "1px solid " + t.border,
-              background: t.bgCard,
-              color: t.textMuted,
-              fontSize: "var(--fs-xs)",
-            }}
-          >
+          <button className="btn btn-toolbar" onClick={handleCopyPGN} aria-label="Copy PGN to clipboard" style={{ color: t.textMuted }}>
             PGN
           </button>
-          <button
-            className="btn btn-ghost"
-            onClick={handleDownloadPGN}
-            aria-label="Download PGN file"
-            style={{
-              padding: "5px 12px",
-              borderRadius: "var(--r-sm)",
-              border: "1px solid " + t.border,
-              background: t.bgCard,
-              color: t.green,
-              fontSize: "var(--fs-xs)",
-            }}
-          >
+          <button className="btn btn-toolbar" onClick={handleDownloadPGN} aria-label="Download PGN file" style={{ color: t.green }}>
             Download
           </button>
-          <button
-            className="btn btn-ghost"
-            onClick={handleShare}
-            aria-label="Copy share link"
-            style={{
-              padding: "5px 12px",
-              borderRadius: "var(--r-sm)",
-              border: "1px solid " + t.border,
-              background: t.bgCard,
-              color: t.accent,
-              fontSize: "var(--fs-xs)",
-            }}
-          >
+          <button className="btn btn-toolbar" onClick={handleShare} aria-label="Copy share link" style={{ color: t.accent }}>
             Share
           </button>
         </div>
@@ -272,32 +205,20 @@ export default function AnalysisPage({ game, onBack }: AnalysisPageProps) {
         </Card>
       )}
 
-      {progress < 100 && (
+      {game.analysisSource !== "stockfish" && (
         <div
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={"Analysis progress: " + progress + "%"}
-          style={{ marginBottom: "var(--sp-sm)" }}
+          role="status"
+          style={{
+            marginBottom: "var(--sp-sm)",
+            padding: "6px 12px",
+            borderRadius: "var(--r-sm)",
+            background: "rgba(232,168,62,0.12)",
+            color: t.accent,
+            fontSize: "var(--fs-xs)",
+            fontWeight: 600,
+          }}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "var(--fs-xs)",
-              color: t.textMuted,
-              marginBottom: 2,
-            }}
-          >
-            <span>
-              {"Analyzing... move " + Math.floor((progress / 100) * game.totalMoves) + " of " + game.totalMoves}
-            </span>
-            <span>{progress}%</span>
-          </div>
-          <div style={{ height: 3, background: t.bgDark, borderRadius: 2, overflow: "hidden" }}>
-            <div className="progress-fill" style={{ width: progress + "%", height: "100%", background: t.green }} />
-          </div>
+          Synthetic Analysis — evals and classifications are approximate. Import this game to run Stockfish analysis.
         </div>
       )}
 

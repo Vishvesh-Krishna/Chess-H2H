@@ -74,6 +74,7 @@ export interface Game {
   bestMoves: string[];
   timeControl: string;
   tags: string[];
+  analysisSource?: "synthetic" | "stockfish";
 }
 
 export interface CriticalMoment {

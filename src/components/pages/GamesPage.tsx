@@ -3,8 +3,9 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Game } from "@/types";
-import { isVishWin, isNithinWin, makePGN } from "@/lib/utils";
-import { buildGameFromPGN } from "@/lib/pgn";
+import { isVishWin, isNithinWin, makePGN, getPlayerAccuracy } from "@/lib/utils";
+import { PLAYER_1, PLAYER_2 } from "@/config/players";
+import { parsePGN, buildGameFromPGN, analyzeImportedGame } from "@/lib/pgn";
 import { downloadAllPGN } from "@/lib/export";
 import { TC_LIST } from "@/lib/data";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -15,6 +16,7 @@ interface GamesPageProps {
   games: Game[];
   onSelectGame: (g: Game) => void;
   addGame?: (game: Game) => void;
+  updateGame?: (game: Game) => void;
   removeGame?: (id: string) => void;
   initialFilter?: string;
   initialTcFilter?: string;
@@ -26,6 +28,7 @@ export default function GamesPage({
   games,
   onSelectGame,
   addGame,
+  updateGame,
   removeGame,
   initialFilter,
   initialTcFilter,
@@ -78,9 +81,20 @@ export default function GamesPage({
       setImportMsg({ type: "error", text: "Please paste a PGN first." });
       return;
     }
+    // Attempt parse first for specific error messages
+    const partial = parsePGN(pgnText);
+    if (!partial) {
+      const hasHeaders = /\[\w+\s+"[^"]*"\]/.test(pgnText);
+      if (hasHeaders) {
+        setImportMsg({ type: "error", text: "Headers found but no valid moves. Check the move text." });
+      } else {
+        setImportMsg({ type: "error", text: "No moves found. Paste a valid PGN with move text." });
+      }
+      return;
+    }
     const game = buildGameFromPGN(pgnText);
     if (!game) {
-      setImportMsg({ type: "error", text: "Could not parse PGN. Check the format and try again." });
+      setImportMsg({ type: "error", text: "Illegal moves detected. The PGN contains invalid chess moves." });
       return;
     }
     if (addGame) {
@@ -88,10 +102,25 @@ export default function GamesPage({
     }
     setPgnText("");
     setShowImport(false);
-    setImportMsg({ type: "success", text: "Game imported: " + game.white + " vs " + game.black });
-    setTimeout(() => {
-      setImportMsg(null);
-    }, 3000);
+    setImportMsg({ type: "success", text: "Game imported: " + game.white + " vs " + game.black + ". Stockfish analysis starting..." });
+
+    // Start async Stockfish analysis in background
+    if (updateGame) {
+      analyzeImportedGame(game).then(
+        (analyzed) => {
+          updateGame(analyzed);
+          setImportMsg({ type: "success", text: "Stockfish analysis complete for " + game.white + " vs " + game.black });
+          setTimeout(() => setImportMsg(null), 3000);
+        },
+        (err) => {
+          console.error("[stockfish] Analysis failed:", err);
+          setImportMsg({ type: "error", text: "Stockfish analysis failed. Synthetic data retained." });
+          setTimeout(() => setImportMsg(null), 5000);
+        },
+      );
+    } else {
+      setTimeout(() => setImportMsg(null), 3000);
+    }
   }, [pgnText, addGame]);
 
   const handleClearPgn = useCallback(() => {
@@ -105,8 +134,8 @@ export default function GamesPage({
 
   const filterBtns: [string, string][] = [
     ["all", "All"],
-    ["vish", "Vish Wins"],
-    ["nithin", "Nithin Wins"],
+    ["vish", PLAYER_1 + " Wins"],
+    ["nithin", PLAYER_2 + " Wins"],
     ["draws", "Draws"],
   ];
 
@@ -398,8 +427,8 @@ export default function GamesPage({
                   <div className="flex items-center shrink-0 gap-md">
                     {!isMobile && (
                       <div className="text-xs text-muted">
-                        <span className="text-vish">{g.vishAccuracy}%</span> &middot;{" "}
-                        <span className="text-nithin">{g.nithinAccuracy}%</span>
+                        <span className="text-vish">{getPlayerAccuracy(g, PLAYER_1)}%</span> &middot;{" "}
+                        <span className="text-nithin">{getPlayerAccuracy(g, PLAYER_2)}%</span>
                       </div>
                     )}
                     <div style={{ textAlign: "right" }}>

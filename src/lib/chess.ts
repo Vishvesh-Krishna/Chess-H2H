@@ -8,6 +8,7 @@ export function generateFens(sans: string[]): string[] {
       chess.move(sans[i]);
       fens.push(chess.fen());
     } catch {
+      console.warn("[chess] Invalid move at index " + i + ": " + sans[i]);
       break;
     }
   }

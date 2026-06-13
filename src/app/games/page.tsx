@@ -7,7 +7,7 @@ import { Game } from "@/types";
 import GamesPage from "@/components/pages/GamesPage";
 
 function GamesContent() {
-  const { games, addGame, removeGame } = useDemo();
+  const { games, addGame, updateGame, removeGame } = useDemo();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -36,6 +36,7 @@ function GamesContent() {
       games={games}
       onSelectGame={handleSelectGame}
       addGame={addGame}
+      updateGame={updateGame}
       removeGame={removeGame}
       initialFilter={initialFilter}
       initialTcFilter={initialTcFilter}

@@ -16,6 +16,9 @@ import BlunderDistribution from "@/components/pages/analytics/BlunderDistributio
 import CplByPhase from "@/components/pages/analytics/CplByPhase";
 import EloTrend from "@/components/pages/analytics/EloTrend";
 import ComebackGames from "@/components/pages/analytics/ComebackGames";
+import ConversionRate from "@/components/pages/analytics/ConversionRate";
+import OpeningPrep from "@/components/pages/analytics/OpeningPrep";
+import TimeMistakes from "@/components/pages/analytics/TimeMistakes";
 
 interface AnalyticsPageProps {
   games: Game[];
@@ -79,6 +82,8 @@ export default function AnalyticsPage({ games }: AnalyticsPageProps) {
 
       <StatCards games={games} />
 
+      <ConversionRate games={games} />
+
       <div style={{ marginBottom: "var(--sp-md)" }}>
         <GameCompare games={games} />
       </div>
@@ -128,6 +133,10 @@ export default function AnalyticsPage({ games }: AnalyticsPageProps) {
           <CplByPhase games={games} />
         </div>
       </div>
+
+      <OpeningPrep games={games} />
+
+      <TimeMistakes games={games} />
 
       {/* White advantage + Knight heatmap */}
       <div
